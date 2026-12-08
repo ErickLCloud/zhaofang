@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>板橋 2～3 房格局總價</title>
+<meta name="claude:search" content="A catalogue of 2, 2+1, 3 and 3+1 bedroom floor plans from several new-build projects and one resale community in Banqiao, New Taipei. Each layout shows its floor plan, size and an estimated total price derived from recent recorded transaction prices, with a range chart against a budget line. Filter by bedroom count, project type and project; click a plan to enlarge it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm buyer's worksheet, numbers first, every estimate shows its basis
+   IDEA: an architect's sales catalogue of plan sheets, each with a price tag
+   PICTURE: price-range strip chart of every layout against the visitor's own budget line, then plan sheets
+   COLOUR and TYPE: white paper, ink, ultramarine for 2房, plum for 3房, red budget rule; Noto Sans TC
+   LAYOUT: title + key figures, sticky filters, range chart, card grid of plans, method + raw data */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e9f2);--mute:light-dark(#62656f,#9a9db0);--line:light-dark(#e3e4ea,#262838);--card:light-dark(#fff,#141626);--r2:light-dark(#1d2bd8,#7d88ff);--r2p:light-dark(#2f8fd0,#6cc4ff);--r3:light-dark(#8a1f6b,#e08acb);--r3p:light-dark(#d0569f,#ffa3d6);--bud:light-dark(#d1242f,#ff6b6b);--soft:light-dark(#f4f5f9,#1a1c2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;margin:0 0 14px}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}.kpi b{display:block;font-size:28px;line-height:1.2;white-space:nowrap}.kpi span{color:var(--mute);font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1340px;margin:0 auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--r2);outline-offset:2px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}label.chk input{width:18px;height:18px}
+.cnt{color:var(--mute);font-size:14px;margin-left:auto}
+.chart{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:2px 0}
+.row:hover{background:var(--soft)}
+.row .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk{position:relative;height:18px}
+.rg{position:absolute;top:6px;height:6px;border-radius:3px;opacity:.35}
+.dot{position:absolute;top:2px;width:14px;height:14px;border-radius:50%;margin-left:-7px;border:2px solid var(--bg)}
+.ask{border-radius:2px;transform:rotate(45deg)}
+.bud{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--bud)}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:10px;font-size:13px;color:var(--mute)}
+.axis .t{position:relative;height:18px}.axis .t span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{background:#fff;aspect-ratio:4/3;display:block;padding:0;border:0;border-radius:0;width:100%;cursor:zoom-in}
+.card .pic img{width:100%;height:100%;object-fit:contain;display:block}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hd b{font-size:18px}
+.tag{font-size:13px;padding:1px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.meta{color:var(--mute);font-size:14px}
+.price{font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}.price small{font-size:15px;font-weight:500;color:var(--mute)}
+.basis{font-size:13px;color:var(--mute);background:var(--soft);border-radius:6px;padding:6px 8px}
+.ok{color:light-dark(#0a7a3e,#5fd394);font-size:13px;font-weight:500}.over{color:var(--bud);font-size:13px;font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:auto;padding-top:6px}
+a{color:var(--r2)}
+.method p,.method li{max-width:75ch}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:500;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+.scroll{overflow-x:auto}
+.lbx{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.lbx.on{display:flex}.lbx img{max-width:100%;max-height:86vh;background:#fff;border-radius:6px}
+.lbx p{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;margin:0;font-size:15px}
+.lbx button{position:absolute;top:12px;right:12px}
+.empty{color:var(--mute);padding:30px 0}
+.fs{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.fsh{display:flex;align-items:baseline;gap:6px}.fsh span{font-size:14px;color:var(--mute)}.fsh b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.fsh small{font-size:14px;font-weight:500}
+.lv0{color:light-dark(#0a7a3e,#5fd394)}.lv1{color:var(--ink)}.lv2{color:light-dark(#a35a00,#f0a64a)}.lv3{color:var(--bud)}.lvn{color:var(--mute)}
+.chips{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.chips li{font-size:12.5px;line-height:1.5;border-radius:4px;padding:0 6px;border:1px solid currentColor}
+.chips .g{color:light-dark(#0a7a3e,#5fd394)}.chips .b{color:var(--bud)}.chips .o{color:var(--mute)}
+.fsn{font-size:13.5px;margin:6px 0 0}
+.rule td:nth-child(4){text-align:right}.rule td{white-space:normal;vertical-align:top;text-align:left}.rule td:first-child{white-space:nowrap}.fxc{min-width:24em;font-size:13.5px}
+.fx{border-top:0;padding:4px 0 0;font-size:13.5px}.fx summary{font-size:14px;min-height:28px;color:var(--r2)}.fx ul{margin:4px 0 0;padding-left:18px}.fx li{margin-bottom:4px}
+[hidden]{display:none!important}
+label.num{display:flex;gap:6px;align-items:center;font-size:15px;white-space:nowrap}
+input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:6.5em;min-height:40px}
+input.sm{width:4.6em}.rule input{width:5.2em;min-height:34px;text-align:right}
+input[type=range]{width:120px;accent-color:var(--r3)}output{font-variant-numeric:tabular-nums;min-width:3em}
+.mix{font-size:13.5px;color:var(--mute)}.mix b{color:var(--ink);font-size:15px}
+input:focus-visible{outline:3px solid var(--r2);outline-offset:2px}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.6em;gap:6px;font-size:13px}.cnt{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1 id="ttl">板橋 2～3 房：各建案格局與總價估算</h1>
+<p class="lead">6 個新建案與 1 個中古社區的 2 房、2+1 房、3 房、3+1 房格局。新建案的總價是用樂居上該案最近的實價登錄成交（預售）推估，不含車位；中古屋顯示 591 目前開價。每個格局另附風水評分（1～5 分），依格局圖判斷，評分方式見頁尾。點格局圖可放大。</p>
+<div class="kpis" id="kpis"></div>
+</header>
+<div class="bar"><div class="in">
+<div class="seg" role="group" aria-label="房數"><button data-f="room" data-v="all" aria-pressed="true">全部</button><button data-f="room" data-v="2" aria-pressed="false">2 房</button><button data-f="room" data-v="2+1" aria-pressed="false">2+1 房</button><button data-f="room" data-v="3" aria-pressed="false">3 房</button><button data-f="room" data-v="3+1" aria-pressed="false">3+1 房</button></div>
+<div class="seg" role="group" aria-label="類型"><button data-f="type" data-v="all" aria-pressed="true">全部類型</button><button data-f="type" data-v="new" aria-pressed="false">新建案</button><button data-f="type" data-v="used" aria-pressed="false">中古屋</button></div>
+<select id="proj" aria-label="建案"><option value="all">所有建案</option></select>
+<select id="sort" aria-label="排序"><option value="mix">綜合：風水＋總價</option><option value="p">總價 低→高</option><option value="pd">總價 高→低</option><option value="a">坪數 小→大</option><option value="proj">依建案</option><option value="fs">風水 高→低</option></select>
+<label class="num" id="wtBox">風水比重 <input type="range" id="wt" min="0" max="100" step="5" aria-label="綜合排序中風水的比重"> <output id="wtO"></output></label>
+<label class="num">預算 <input type="number" id="budIn" min="500" max="20000" step="100" aria-label="預算（萬）" placeholder="輸入"> 萬</label>
+<label class="chk"><input type="checkbox" id="bud"> 只看預算內</label>
+<label class="chk"><input type="checkbox" id="fsok"> 只看風水 ≥</label><input type="number" id="fsMin" min="1" max="5" step="0.1" aria-label="風水分數門檻" class="sm">
+<button id="rst" type="button">恢復預設</button>
+<span class="cnt" id="cnt"></span>
+</div></div>
+<section class="band">
+<h2>總價區間一覽</h2>
+<div class="legend"><span><i style="background:var(--r2)"></i>2 房</span><span><i style="background:var(--r2p)"></i>2+1 房</span><span><i style="background:var(--r3)"></i>3 房</span><span><i style="background:var(--r3p)"></i>3+1 房</span><span><i style="background:var(--ink);border-radius:2px"></i>中古屋 開價</span><span>淡色條 = 可比成交單價最低～最高換算</span><span style="color:var(--bud)">紅虛線 = 預算 <span class="budV">（未設定）</span> 萬</span></div>
+<div class="axis" id="axis"></div>
+<div class="chart" id="chart"></div>
+</section>
+<section class="band"><h2>格局圖</h2><div class="grid" id="grid"></div></section>
+<section class="band method">
+<h2>風水評分方式</h2>
+<p><b>下表的分數都可以改</b>：改完整頁的風水分數、排序會立刻重算，並記在這台裝置的瀏覽器裡；按上方「恢復預設」回到原始值。</p>
+<p>每戶從起算分（預設 3.5）開始，依格局圖上看得到的「內局」條件加減分，最後限制在 1～5 分。4 分以上 = 佳，3.5～3.9 = 不錯，3.0～3.4 = 尚可，2.5～2.9 = 要注意，2.5 以下 = 建議避開。</p>
+<ul>
+<li><b>中宮</b>：把室內平面（不含陽台）切成九宮格，正中間那格是中宮。爐灶在中宮叫「火燒心」，浴廁在中宮叫「穢氣攻心」。L 型、刀把形等不規則屋形，中宮位置有誤差，所以分「明確」和「靠近」兩級。</li>
+<li><b>綜合排序</b>：風水分換成 0～100（1 分 = 0、5 分 = 100），總價也換成 0～100（目前最便宜 = 100、最貴 = 0），再依「風水比重」加權。比重 100% = 只看風水，0% = 只看總價。沒有風水分的戶別（鑄見 A2），排在最後。</li>
+<li><b>大門動線</b>：大門直通陽台或對面窗（穿堂煞）、一進門正對爐灶或廁所，扣分最重。</li>
+<li><b>朝向</b>：用 591 標示的朝向。朝南 +0.15、朝東 +0.1、朝西／西南 −0.1（西曬），朝北、東北不加減。</li>
+<li><b>沒有評的</b>：樑柱位置（圖上沒畫）、窗外環境（路沖、反弓、壁刀、電塔、廟宇）、樓層與命卦。這些要看屋時現場確認。鑄見 A2 只有標準層平面圖，看不出大門與廚廁位置，不評分。</li>
+<li><b>影響</b>：表中「傳統說法」是風水書與民間常見的說法（例如健康對應腸胃、泌尿），沒有科學研究證實；「實際」是不信風水也成立的生活影響，例如通風、採光、隱私、異味。</li>
+<li>這些分數是 Claude 依傳統風水說法對格局圖的判讀，並參考和 Gemini 逐戶討論的結果，只供參考。看屋時請實地確認窗戶、樑和大門的實際視線。</li>
+</ul>
+<div class="scroll"><table class="rule"><thead><tr><th>項目</th><th>說明</th><th>傳統說法的影響／實際影響</th><th>分數</th></tr></thead><tbody id="fsrule"></tbody></table></div>
+<h2 style="margin-top:32px">估價方式與原始資料</h2>
+<ul>
+<li><b>單價</b>：取樂居實價登錄「房屋單價」（已扣除車位價），每案取最新 12～20 筆（樂居未登入只顯示最新 20 筆）。偏離全案中位數 ±30% 以上的異常筆數不採用。</li>
+<li><b>可比成交</b>：優先用坪數相差 0.3 坪內的同格局成交；新潤世界城因 A/B/C 棟單價差很多（C 棟約 60～66 萬，A、B 棟約 71～79 萬），只比同一棟；都沒有就用全案中位單價。卡片下方灰框會寫用了哪一種、幾筆。</li>
+<li><b>估計總價</b> = 591 格局坪數 × 可比成交中位單價，不含車位；車位另列該案成交車位價中位數。樓層越高單價越高，看區間比看單一數字可靠。</li>
+<li><b>鑄見</b>：591 沒有格局圖。A1、A3、A5、A6、A7 用樂屋網社區頁上的單戶家具配置圖（12～18F，信義房屋繪製，圖上有浮水印，請勿外流）；A2 沒有單戶圖，仍用樂居看屋筆記的標準層平面圖。A6 戶坪數取平面圖標示的 36 坪。</li>
+<li><b>東瑩日光</b>：仍在興建中（預售可換約），591 目前 2 戶在售，價格為開價含車位；下方附同戶別 111 年預售成交作對照。B2 戶 591 標 3 房，仲介稱「2+1 房」，這裡歸在 2+1 房。</li>
+<li><b>2+1 / 3+1 房</b>：照 591 格局資料的標示（城德華福 A3、A4、A7 為 2+1 房；新潤世界城 A1、A3 為 3+1 房）。鑄見 A1 樂居看屋筆記寫客廳可加設 +1 房，但建商標 3 房，仍歸 3 房並在卡片註明。</li>
+<li>資料抓取日期 2026-12-08。開價、成交會變動，看屋前請再確認。</li>
+</ul>
+<div id="raw"></div>
+</section>
+<div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="格局圖放大"><button id="lbxc">關閉</button><img id="lbxi" alt=""><p id="lbxt"></p></div>
+<script>
+{
+const BUDGET0=null;let BUDGET=BUDGET0;/* 公開版：不預設預算，由使用者自己輸入（只存在自己的瀏覽器） */
+const P=[
+{id:'fzx',name:'府中興',type:'new',info:'府中路78號・府中站步行約4分・預售 2031Q4・公設比 34.5%',ask:'591 開價 1500～3300 萬/戶',u591:'https://newhouse.591.com.tw/141749/layout',ul:'https://www.leju.com.tw/community/L8de1566428595e',
+tx:`115/10,G-2F,1767,91.37,19.34,|115/10,C-2F,2270,91.05,24.93,|115/10,C-3F,2275,91.26,24.93,|115/10,F-8F,3090,101.58,30.42,|115/09,G-3F,1780,92.04,19.34,|115/09,D-5F,1488,96.12,15.48,|115/09,F-4F,1470,95.33,15.42,|115/09,G-4F,1790,92.55,19.34,|115/08,C-4F,2300,92.26,24.93,|115/08,B-10F,3220,100.27,29.82,230|115/08,C-8F,2150,98.94,21.73,|115/08,B-8F,2950,98.93,29.82,|115/08,E-7F,2267,101.48,22.34,|115/08,G-5F,1857,96.02,19.34,|115/08,C-5F,2350,94.26,24.93,|115/08,E-6F,1476,94.92,15.55,|115/08,E-11F,2598,106,22.34,230|115/08,D-11F,2210,101.7,21.73,|115/08,C-9F,2380,98.94,21.73,230|115/08,D-3F,1468,94.83,15.48,`,
+L:[['A','2房2廳1衛',21.35,'朝東','fzx-A2.jpg'],['A','3房2廳2衛',29.76,'朝南','fzx-A3.jpg'],['B','3房2廳2衛',29.82,'朝南','fzx-B.jpg'],['D','2房1廳2衛',21.73,'朝西','fzx-D.jpg'],['E','2房2廳1衛',22.34,'朝北','fzx-E.jpg'],['H','2房1廳1衛',19.78,'朝北','fzx-H.jpg']]},
+{id:'lx',name:'立信雙星',type:'new',info:'江翠北側・預售',ask:'591 開價 82～91 萬/坪',u591:'https://newhouse.591.com.tw/135365/layout',ul:'https://www.leju.com.tw/community/Lb14110938fffb2',
+tx:`115/08,B5-14F,1791,87.35,18.1,210|115/08,A3-18F,2496,80,28.2,240|115/07,B9-15F,3132,83.17,34.35,275|115/05,B1-19F,3440,82.97,34.35,590|115/05,B3-11F,2011,128.67,13.88,225|114/11,B4-13F,2938,82.09,32.32,285|114/11,B7-8F,2258,85.89,23.38,250|114/08,A3-16F,2571,81.77,28.2,265|114/06,B2-6F,2213,85.24,23.38,220|114/03,A5-16F,2014,83.79,21.65,200|113/10,A2-16F,1930,85.61,19.39,270|113/09,A6-18F,2812,80.92,28.2,530|113/09,A2-17F,1754,78.6,19.39,230|113/09,B2-3F,2231,84.73,23.38,250|113/09,B4-10F,2944,82.12,32.32,290|113/09,A4-16F,2054,83.79,21.65,240|113/09,B5-16F,1888,90.22,18.1,255|113/08,B3-5F,2009,85.93,23.38,|113/08,A7-16F,1825,83.33,19.26,220|113/08,B5-13F,1629,90,18.1,`,
+L:[['A1','3房2廳1衛',25.23,'朝西','lx-A1.jpg'],['A2','2房2廳1衛',19.39,'朝西','lx-A2.jpg'],['A3','3房2廳1衛',28.2,'朝北','lx-A3.jpg'],['A4','3房1廳1衛',21.65,'朝北','lx-A4.jpg'],['A8','2房2廳1衛',21.84,'朝南','lx-A8.jpg'],['B1','3房1廳2衛',34.35,'朝西','lx-B1.jpg'],['B2','3房2廳1衛',23.38,'朝北','lx-B2.jpg'],['B5','2房2廳1衛',18.1,'朝東','lx-B5.jpg']]},
+{id:'zj',name:'鑄見',type:'new',info:'江子翠站約 250 米・面石雕/農村公園・地上 24 層・公設比約 32%',ask:'591 開價 98～108 萬/坪',u591:'https://newhouse.591.com.tw/139649',ul:'https://www.leju.com.tw/community/L04515054162273',
+tx:`115/10,A1-21F,5600,91.14,58.26,290|115/10,A3-20F,4365,92.82,43.9,290|115/10,A7-9F,4295,86.57,46.15,300|115/09,A7-18F,4818,90.29,46.94,580|115/09,A3-3F,3815,88.56,40.2,255|115/07,A2-4F,2592,95.19,27.22,|115/07,A7-10F,4270,86.67,46.15,270|115/07,A5-21F,3745,93.21,37.28,270|115/06,A1-19F,5620,88.15,57.4,560|115/06,A1-17F,5630,87.63,57.4,600|115/06,A1-20F,5355,88.41,57.4,280|115/06,A1-14F,5258,86.72,57.4,280`,
+L:[['A2','2房1衛',27.22,'面公園','zj-plan.png'],['A5','3房2衛',37.28,'單面採光','zj-A5.jpg'],['A6','3房2衛',36,'邊間','zj-A6.jpg'],['A3','3房2衛',43.9,'邊間','zj-A3.jpg'],['A7','3房2衛',46.15,'邊間・西側','zj-A7.jpg'],['A1','3房2衛',57.4,'邊間三面採光・客廳可加 +1 房','zj-A1.jpg']]},
+{id:'xr',name:'新潤世界城',type:'new',bldg:true,info:'府中生活圈・A/B/C 三棟',ask:'591 開價 73～82 萬/坪',u591:'https://newhouse.591.com.tw/137936/layout',ul:'https://www.leju.com.tw/community/Laac134587325fa',
+tx:`115/10,C3-22F,2280,61.75,32.63,265|115/10,A1-11F,3211,72.26,40.84,260|115/10,B8-24F,1838,71.41,25.74,|115/10,A7-9F,2276,77.1,29.52,|115/10,C8-18F,1723,66.02,26.1,|115/10,C5-18F,2337,63.84,32.38,270|115/10,C3-11F,1980,60.68,32.63,|115/10,A2-6F,2085,72.83,28.63,|115/09,A3-12F,3335,75.05,40.84,270|115/09,A2-9F,2340,73.35,28.63,240|115/09,B7-13F,2538,75.18,33.76,|115/09,B3-13F,2738,74.25,33.71,235|115/09,C5-19F,2332,63.84,32.38,265|115/09,A2-12F,2110,73.7,28.63,|115/09,C4-6F,1660,60.04,27.65,|115/09,B8-19F,2121,71.13,25.74,290|115/09,A7-20F,2608,79.2,29.52,270|115/09,C8-19F,1727,66.17,26.1,|115/09,B8-18F,1826,70.94,25.74,|115/09,B3-20F,3630,73.06,45.85,280`,
+L:[['A1','3+1房2廳2衛',40.69,'朝西南','xr-A1.jpg'],['A3','3+1房2廳2衛',40.69,'朝西南','xr-A3.jpg'],['A2','3房2廳2衛',28.48,'朝西南','xr-A2.jpg'],['A4','3房2廳2衛',29.09,'朝東北','xr-A4.jpg'],['A5','2房1廳1衛',21.97,'朝東北','xr-A5.jpg'],['A7','3房2廳2衛',29.38,'朝東北','xr-A7.jpg'],['B1','3房2廳2衛',33.56,'朝西南','xr-B1.jpg'],['B2','2房2廳1衛',24.74,'朝西南','xr-B2.jpg']]},
+{id:'cd',name:'城德華福',type:'new',info:'預售',ask:'',u591:'https://newhouse.591.com.tw/139599/layout',ul:'https://www.leju.com.tw/community/L43c1467765c2bc',
+tx:`115/03,A4-8F,2310,87.27,26.47,|115/03,A3-5F,2230,84.21,26.48,|115/02,A6-11F,2558,91.09,24.57,320|115/01,A3-9F,2322,87.69,26.48,|115/01,A4-6F,2240,84.59,26.48,|115/01,A3-8F,2310,87.24,26.48,|115/01,A7-10F,2130,88.38,24.1,|114/12,A7-8F,2080,86.31,24.1,|114/12,A3-7F,2280,86.1,26.48,|114/10,A7-7F,2052,85.15,24.1,|114/08,A3-6F,2240,84.59,26.48,|114/07,A5-6F,2868,84.85,33.8,|114/07,A4-14F,2690,89.5,26.48,320|114/07,A6-13F,2480,92.39,24.57,210|114/06,A3-11F,2650,87.99,26.48,320|114/06,A6-4F,2088,84.98,24.57,|114/05,A5-9F,3292,90,33.8,250`,
+L:[['A1','3房2廳2衛',38.59,'朝東','cd-A1.jpg'],['A2','3房2廳2衛',38.59,'朝東','cd-A2.jpg'],['A3','2+1房2廳2衛',26.48,'朝北','cd-A3.jpg'],['A4','2+1房2廳2衛',26.48,'朝北','cd-A4.jpg'],['A5','3房2廳2衛',33.8,'朝北','cd-A5.jpg'],['A6','2房2廳1衛',24.57,'朝西','cd-A6.jpg'],['A7','2+1房2廳2衛',24.1,'朝南','cd-A7.jpg']]},
+{id:'xz',name:'芯哲園',type:'new',info:'重慶生活圈・預售',ask:'591 開價 83～88 萬/坪',u591:'https://newhouse.591.com.tw/137691/layout',ul:'https://www.leju.com.tw/community/L31e14915410fa7',
+tx:`115/09,A5-8F,3008,78.54,34.35,310|115/08,A5-6F,2960,77.73,34.35,290|114/12,A1-5F,2357,78.46,30.04,|114/07,A5-5F,2939,77.41,34.35,280|114/07,B5-4F,1729,77.92,22.19,|114/05,B5-9F,1787,80.53,22.19,|114/05,A3-8F,1658,80.41,20.62,|114/04,B5-8F,1736,78.23,22.19,|114/04,A4-11F,1642,79.63,20.62,|114/04,A4-5F,1611,78.13,20.62,|114/04,A4-8F,1624,78.76,20.62,|114/04,A4-9F,1630,79.05,20.62,|114/04,A4-4F,1603,77.74,20.62,|114/04,A1-8F,2667,79.13,30.04,290|114/04,B3-13F,1471,79.26,18.56,`,
+L:[['A1','2房2廳2衛',30.04,'朝北','xz-A1.jpg'],['A2','3房2廳2衛',38.12,'朝北','xz-A2.jpg'],['A3','2房1廳1衛',20.62,'朝西','xz-A3.jpg'],['A5','3房2廳2衛',34.35,'朝西','xz-A5.jpg'],['A6','3房2廳2衛',37.04,'朝東','xz-A6.jpg'],['A7','2房1廳2衛',26.53,'朝東','xz-A7.jpg'],['B1','3房2廳2衛',34.97,'朝東','xz-B1.jpg'],['B2','3房2廳2衛',36.09,'朝西','xz-B2.jpg'],['B3','2房1廳2衛',21.91,'朝西','xz-B3.jpg'],['B4','2房1廳1衛',22.19,'朝西','xz-B4.jpg'],['B6','2房1廳1衛',21.86,'朝西','xz-B6.jpg'],['B7','2房1廳1衛',25.37,'朝東','xz-B7.jpg']]},
+{id:'dy',name:'東瑩日光',type:'used',info:'重慶路245巷・府中・興建中（預售可換約）・143 戶',ask:'',u591:'https://market.591.com.tw/3695000/sale',ul:'https://www.leju.com.tw/community/L0aa1189065bb1c',
+tx:`111/11,A2-9F,2245,59.24,33.59,255|111/09,A1-5F,2333,57.34,36.5,240|111/09,A1-6F,2378,58.58,36.5,240|111/09,B7-6F,2768,58.76,43.02,240|111/09,B2-8F,1681,58.82,24.84,220|111/09,A5-2F,1790,56.79,26.94,260|111/09,A5-8F,1813,58.4,27.02,235|111/08,B1-13F,1579,59.72,26.44,|111/08,A2-14F,2256,60.17,33.59,235|111/08,A1-10F,2407,58.96,36.5,255|111/08,B6-12F,1454,59.52,24.43,|111/08,A5-4F,1790,57.74,27.02,230|111/08,A3-9F,2383,58.59,36.92,220|111/08,A5-13F,1866,59.62,27.02,255|111/08,B1-6F,1779,58.96,26.44,220|111/08,A2-15F,2271,60.02,33.59,255|111/08,A2-8F,2217,58.86,33.59,240|111/08,B5-15F,1694,60.13,24.43,225|111/08,B7-7F,2778,58.88,43.02,245|111/08,B3-7F,2062,58.74,30.59,265`,
+U:[{code:'B1',floor:'6F/15F',room:'3房2廳2衛',area:37.15,house:26.44,ask:2368,img:'dy-6F.jpg',dir:'邊間雙面採光',links:[['591 售屋（中信）','https://sale.591.com.tw/home/house/detail/2/21346653.html'],['591 售屋（中信專約）','https://sale.591.com.tw/home/house/detail/2/21287858.html']]},
+{code:'B2',floor:'15F/15F',room:'3房2廳2衛（仲介稱 2+1）',alias:'2+1房',area:35.55,house:24.84,ask:2380,img:'dy-15F.jpg',dir:'頂樓・景觀・雙衛',links:[['591 售屋（店長推薦）','https://sale.591.com.tw/home/house/detail/2/21321210.html'],['591 售屋（邊間）','https://sale.591.com.tw/home/house/detail/2/21182926.html'],['591 售屋（接案人）','https://sale.591.com.tw/home/house/detail/2/21125403.html']]}]}
+];
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):NaN};
+const r0=x=>Math.round(x);
+const catOf=s=>{const m=String(s).match(/^(\d)(\+1)?/);return m?m[1]+(m[2]||''):'?'};
+const CATS=['2','2+1','3','3+1'];
+const items=[];
+for(const p of P){
+  p.T=p.tx.split('|').map(s=>{const[d,c,t,u,a,car]=s.split(',');return{d,c,f:c.split('-')[0],b:c[0],t:+t,u:+u,a:+a,car:car?+car:0}});
+  const m0=med(p.T.map(t=>t.u));
+  p.ok=p.T.filter(t=>t.u>m0*0.7&&t.u<m0*1.3);
+  p.drop=p.T.length-p.ok.length;
+  p.car=med(p.ok.filter(t=>t.car>0).map(t=>t.car));
+  if(p.type==='new'){
+    for(const[code,room,area,dir,img]of p.L){
+      let m=p.ok.filter(t=>Math.abs(t.a-area)<=0.3&&(!p.bldg||t.b===code[0])),basis='同坪數格局';
+      if(!m.length&&p.bldg){m=p.ok.filter(t=>t.b===code[0]);basis=code[0]+' 棟'}
+      if(!m.length){m=p.ok;basis='全案'}
+      const us=m.map(t=>t.u),mu=med(us),ds=m.map(t=>t.d).sort();
+      items.push({p,code,room,rooms:+room[0],cat:catOf(room),area,dir,img,est:r0(area*mu),lo:r0(area*Math.min(...us)),hi:r0(area*Math.max(...us)),mu,n:m.length,basis,d0:ds[0],d1:ds[ds.length-1]});
+    }
+  }else{
+    for(const u of p.U){
+      const m=p.T.filter(t=>t.f===u.code);
+      items.push({p,code:u.code+' '+u.floor,room:u.room,alias:u.alias,rooms:+(u.alias||u.room)[0],cat:catOf(u.alias||u.room),area:u.area,house:u.house,dir:u.dir,img:u.img,est:u.ask,lo:u.ask,hi:u.ask,used:true,ref:m,links:u.links});
+    }
+  }
+}
+/* 風水評分：3.5 起算，加減分見 FF；朝向自動依 dir */
+const FF={
+'方':['格局方正','四角完整、沒有明顯凹凸，氣場聚得住',.2],
+'玄':['玄關緩衝','進門有獨立玄關或轉折，不會一眼看穿全屋',.2],
+'明':['明廳','客廳有直接對外窗或陽台，明堂亮',.2],
+'衛':['浴廁有窗','浴廁都有對外窗，濕氣穢氣排得出去',.1],
+'火':['火燒心','爐灶在中宮（屋子正中央）',-.6],
+'火s':['廚房近中宮','廚房伸進中宮，但爐灶不在正中',-.2],
+'穢':['浴廁在中宮','浴廁在屋子正中央（穢氣攻心）',-.5],
+'穢s':['浴廁近中宮','浴廁伸進中宮邊緣',-.2],
+'穿':['穿堂煞','大門直通陽台或對面窗，一條直線，氣進即出',-.8],
+'穿s':['輕微穿堂','大門與陽台、窗約略一直線，或視窗位而定',-.3],
+'灶':['開門見灶','一進門就正對爐灶',-.4],
+'灶s':['進門見爐台','進門看得到爐台側面或在動線旁',-.15],
+'廁':['開門見廁','一進門就正對或緊貼廁所門',-.4],
+'廁s':['大門旁有廁','浴廁就在大門旁邊',-.15],
+'缺':['缺角明顯','L 型、刀把形、手槍型等大缺角或不規則',-.5],
+'缺s':['局部凹凸','陽台、玄關造成局部凹凸',-.2],
+'暗':['暗廳','客廳沒有直接採光',-.3],
+'暗衛':['暗廁','浴廁無窗或開窗不明',-.15],
+'水火':['廚廁相鄰','廚房和浴廁共牆或緊鄰（水火相沖）',-.15],
+'對':['房門相對','房門隔走道或客廳互相對開，易口角',-.2],
+'夾':['臥室夾浴','臥室夾在浴室之間，或床頭靠浴室牆',-.2],
+'廊':['長走道','狹長形或長走道，氣散不聚',-.2]};
+/* 各項目的影響：先寫傳統說法，再寫實際生活上的影響 */
+const FX={
+'方':['氣場完整，家運穩定，各方位的家人都不缺。','家具好擺，沒有畸零空間。'],
+'玄':['藏風聚氣、財不外露；進門的氣先緩一下再進屋。','放鞋和雜物，外人看不到屋內，有隱私。'],
+'明':['明堂亮，主前程與財運開闊、精神好。','白天不用開燈，屋內不潮濕。'],
+'衛':['穢氣、濕氣排得出去，不影響全家健康。','通風乾燥，不易發霉、沒異味。'],
+'火':['主人心火旺、脾氣急，家人易口角；健康上常說對應心臟、血壓、眼睛。','油煙、熱氣集中在屋子中央，各房間都聞得到。'],
+'火s':['同火燒心，程度較輕。','油煙、熱氣靠近屋子中央。'],
+'穢':['穢氣在家中心散不出去，影響全家健康（常說腸胃、泌尿、婦科）與財運。','多半無窗，濕氣與異味留在屋子中間。'],
+'穢s':['同穢氣攻心，程度較輕。','濕氣、異味靠近屋子中央。'],
+'穿':['氣從大門進來直接從陽台出去，聚不了財，易漏財、家人難聚；身體上常說易感冒、頭痛。','風直灌、門窗會被風吹得砰砰響；從門外一眼看穿全屋。'],
+'穿s':['同穿堂煞，程度較輕；裝玄關櫃或屏風可化解。','風較直，隱私稍差。'],
+'灶':['「開門見灶，錢財多耗」：財庫外露，易破財、口舌是非，健康上常說腸胃。','訪客一進門就看到廚房，油煙往門口飄。'],
+'灶s':['同開門見灶，程度較輕。','進門看得到廚房。'],
+'廁':['「開門見廁，家運不濟」：穢氣正對納氣口，進門的好氣先被沖掉；常說影響財運、人緣貴人運，健康上偏腸胃、泌尿、皮膚過敏。','訪客一進門就看到浴室，異味、濕氣先到門口。'],
+'廁s':['開門見廁的輕微版：浴廁靠近大門這個「納氣口」，進門的氣先沾到穢氣；常說財運、貴人運較弱，健康上偏腸胃、泌尿，比正對門輕很多。化解：廁門常關、掛長門簾、保持乾燥除臭。','進出浴室要經過玄關，訪客容易看到；但動線短、客人用方便，現代住宅很常見。'],
+'缺':['缺哪個方位就影響對應的家人或身體部位（例如西北缺主男主人、西南缺主女主人）。','空間不好用，常變成畸零角落。'],
+'缺s':['同缺角，程度較輕。','局部空間不好用。'],
+'暗':['明堂暗，主運勢低迷、精神不振、財運不開。','白天要開燈，較陰濕、容易心情悶。'],
+'暗衛':['穢氣、濕氣積聚，常說影響呼吸道、皮膚、腸胃。','容易發霉，排風扇要一直開。'],
+'水火':['水火相沖，家人易爭吵，健康上常說腸胃、心血管。','浴室濕氣和廚房油煙互相影響，管線集中。'],
+'對':['「門對門，必有一病人」，也說家人易口角、不和。','隱私差，聲音互相干擾。'],
+'夾':['睡眠受穢氣、水氣影響，常說易失眠、腎與泌尿問題。','排水、沖馬桶聲音吵，牆面容易潮。'],
+'廊':['氣散，家人感情疏離、財氣留不住；長走道直沖房門像「槍煞」。','浪費坪數，實際可用面積變小。'],
+'oS':['坐北朝南，冬暖夏涼，傳統最好的坐向。','冬天曬得到太陽，夏天較不熱。'],
+'oE':['朝東迎朝陽，主生氣、有朝氣。','早上有陽光，下午不熱。'],
+'oW':['西曬，傳統說家人易煩躁、火氣大。','下午很熱、耗電，家具容易曬壞。'],
+'base':['',''] };
+const FS={
+'fzx-A2':['缺 暗 水火 廊','L 型入口造成大缺角；客廳沒有對外窗；廚房和浴室在同一面牆。'],
+'fzx-A3':['方 暗 暗衛 廁s','屋形方正；客廳夾在中間沒有窗；兩間衛浴都無窗，且在大門旁。'],
+'fzx-B':['明 穢s 對 缺s','客衛在中軸上方、靠近餐桌；兩間房門隔走道相對。'],
+'fzx-D':['灶 暗 衛 火s 廁s','大門在下方中央，一進門正對上方爐台；大門左右各一間浴室；客廳沒有窗。'],
+'fzx-E':['明 夾 灶s 缺s','浴室夾在兩間臥室之間，主臥床頭靠浴室牆；進門右前方是爐台。'],
+'fzx-H':['方 明 對 水火 灶s','小而方正，客廳對陽台採光；兩間房門隔客廳相對；廚房、浴室在同一面牆。'],
+'lx-A1':['缺 廊 穢s 暗衛','長玄關形成大缺角；廁所無窗，伸進屋子中央、貼著沙發。'],
+'lx-A2':['穿s 衛 廁s 缺s','大門在右側，正對左牆；左牆若有窗就是穿堂（看竣工圖）；浴室在大門旁。'],
+'lx-A3':['缺 穢 暗衛 廊 灶s','手槍型缺角；廁所在屋子中央且無窗；入口長走道經過爐台。'],
+'lx-A4':['穿 廊 廁s','狹長一字型，大門到最上方工作陽台一條直走道。'],
+'lx-A8':['缺 廊 廁s 灶s','刀把形長玄關；走道盡頭對著廁所，沿路經過廚房。'],
+'lx-B1':['穢 對 廊 缺s 火s','長條 L 形，客衛在正中段；房門相對。'],
+'lx-B2':['穿 廊 廁s','狹長形，大門直通上方工作陽台；浴室在大門旁。'],
+'lx-B5':['方 明 穿s 廁s','小而方正、客廳採光好；大門和對面陽台門約略一直線；廁所在大門旁。'],
+'xr-A1':['明 夾 水火 缺s 灶s','邊間大面採光；主臥被兩間浴室左右夾住；廚房正下方是浴室；進門看得到爐台。'],
+'xr-A3':['明 夾 水火 缺s 灶s','A1 的鏡像：主臥被兩間浴室左右夾住；廚房正下方是浴室；進門看得到爐台。'],
+'xr-A2':['穿 對 廁s 灶s','大門直通下方陽台，爐台也在這條線上；房門相對；浴室在大門旁。'],
+'xr-A4':['明 缺s 灶s 火s 水火','凹凸較多；爐台在中軸下方，緊鄰客衛。'],
+'xr-A5':['明 穿s 缺s 灶s','大門（下方）與上方陽台約一直線：Claude 判穿堂、Gemini 判沒有；爐台在大門右側。'],
+'xr-A7':['明 缺 水火 灶s','左下玄關突出成缺角；廚房和客衛相鄰。'],
+'xr-B1':['明 衛 缺 廊 灶s 廁s','L 型、長玄關走道；客廳和三房採光好，雙衛有窗。'],
+'xr-B2':['方 明 穿 對 廁s 灶s','大門直通下方陽台；大門左邊是廁所、右邊是廚房；兩間房門隔客廳相對。'],
+'cd-A1':['明 穢 暗衛 水火 缺s','客衛在屋子中央、開窗不明，緊貼廚房；邊間大陽台採光好。'],
+'cd-A2':['明 穢 暗衛 水火 缺s','客衛在屋子中央、開窗不明，緊貼廚房；邊間大陽台採光好。'],
+'cd-A3':['灶 火s 暗 廁s','大門在上方，一進門正對中島爐台；客廳沒有窗；浴室在大門旁。'],
+'cd-A4':['灶 火s 暗 廁s','同 A3：一進門正對中島爐台；客廳沒有窗；浴室在大門旁。'],
+'cd-A5':['明 衛 穢s 水火 缺s','雙陽台採光好；客衛伸進中宮，在廚房下方。'],
+'cd-A6':['明 廁 穿s 缺s','一開大門左手邊就是廁所；大門到廚房陽台幾乎一直線（Gemini 未扣開門見廁）。'],
+'cd-A7':['衛 灶 暗 缺s','大門在下方，往上直視餐桌和爐台；客廳沒有窗。'],
+'xz-A1':['明 衛 灶s 水火 缺s','邊間採光好、雙衛有窗；一進門右手邊就是爐台。'],
+'xz-A2':['明 衛 火 水火 缺s','大陽台採光最好，但獨立廚房在屋子正中央（火燒心）。'],
+'xz-A3':['方 暗 廁s','方正、廚房在邊上；客廳沒有窗；浴室在大門旁。'],
+'xz-A5':['明 衛 火 水火 缺s','邊間明廳，但廚房橫在屋子中央（火燒心），右邊緊貼客衛。'],
+'xz-A6':['玄 明 衛 火 水火 缺s','獨立玄關、採光好，但廚房橫在中段（火燒心），緊貼主衛。'],
+'xz-A7':['缺 穿s 火s 廁s','凹凸明顯；大門長走道直沖廚房；入口旁兩間浴室。'],
+'xz-B1':['明 衛 對 缺s','廚房在左側、中宮是走道；三間房門集中在走道互相對門。'],
+'xz-B2':['方 玄 明 衛 廁s','廚房在左側外牆、浴廁在邊上、獨立玄關、雙面採光；客衛在玄關旁。'],
+'xz-B3':['廊 廁s 缺s','狹長形；廁所在大門旁；廚房在下方邊上。'],
+'xz-B4':['廊 廁s 缺s','同 B3：狹長形；廁所在大門旁；廚房在下方邊上。'],
+'xz-B6':['廊 穢s 火s','狹長形；衛浴伸進中宮，廚房也碰到中宮下緣。'],
+'xz-B7':['玄 明 缺 穢 暗衛','大玄關、客廳採光好；斜邊缺角；唯一一間衛浴在屋子中央且無窗。'],
+'dy-6F':['方 明 衛 灶 穿s 對','大門在下方中央，直通餐廳、廚房和上方陽台；兩間次臥門隔走道相對（Gemini 給 3.4）。'],
+'zj-A1':['明 衛 火s 灶s 缺s','54 坪邊間：客廳在右下角，東、南兩面採光；兩間衛浴在左上、有窗。廚房在中軸上方伸進中宮；大門在右上，進門經過餐廳就看得到廚房。'],
+'zj-A3':['明 穿s 廁s 水火 缺s','大門在左側，正對右側陽台，中間只隔客廳（輕微穿堂）；客衛就在大門旁，下面接著廚房；左上書房凸出。'],
+'zj-A5':['穿 灶s 火s 水火 缺s','大門在左側，客廳、餐廳、右側陽台一條直線（穿堂）；爐台在動線盡頭；主衛就在廚房正上方。中段客廳只靠一面陽台採光。'],
+'zj-A6':['明 穿s 廁s 水火 廊 缺s','大門在左下，正對右側陽台（輕微穿堂）；客衛在大門旁、正上方是廚房；中間一條長走道通到上方臥室和主衛。'],
+'zj-A7':['明 衛 穿s 火s 夾 缺s','大門在右下，正對左側陽台（輕微穿堂）；廚房在中軸上方、伸進中宮；主臥床頭那面牆後面就是主衛。'],
+'dy-15F':['明 衛 灶 穿s 穢s 缺s','大門在左下，沿左牆直通爐台和陽台：Claude 判開門見灶，Gemini 判沒有；客衛碰到中宮下緣。']};
+const ZJ={A2:'面公園、在整層中段。',A5:'單面採光，靠梯廳。',A6:'邊間，多面採光。',A3:'邊間，多面採光。',A7:'邊間，西側。',A1:'邊間三面採光，整層最大戶。'};
+/* 可調整的權重：W 預設值來自 FF 與朝向，使用者改過的存在 localStorage */
+const W0={base:3.5,oS:.15,oE:.1,oW:-.1};for(const k in FF)W0[k]=FF[k][2];
+const W={...W0};
+try{const s=JSON.parse(localStorage.getItem('fsW')||'{}');for(const k in s)if(k in W0&&isFinite(s[k]))W[k]=+s[k]}catch(e){}
+const orient=d=>/朝南/.test(d)?['坐北朝南',W.oS,'oS']:/朝東(?!北)/.test(d)?['朝東',W.oE,'oE']:/朝西/.test(d)?['朝西（西曬）',W.oW,'oW']:null;
+const LV=s=>s==null?['未評分','lvn']:s>=4?['佳','lv0']:s>=3.5?['不錯','lv0']:s>=3?['尚可','lv1']:s>=2.5?['要注意','lv2']:['建議避開','lv3'];
+const sg=v=>(v>0?'+':v<0?'−':'±')+Math.abs(Math.round(v*100)/100);
+function scoreAll(){
+  for(const it of items){
+    const key=it.img.replace(/\.\w+$/,'');
+    const d=FS[key];
+    if(!d){it.fs=null;it.fsn='鑄見 A2 目前只找到標準層平面圖，看不出大門、爐灶、浴廁的位置，不評分；請向接待中心要單戶放大圖。'+(ZJ[it.code]?'目前看得出：'+ZJ[it.code]:'');it.ff=[];continue}
+    it.ff=d[0].split(' ').map(k=>[FF[k][0],W[k],k]);
+    const o=orient(it.dir);if(o)it.ff.push(o);
+    it.fs=Math.max(1,Math.min(5,Math.round((W.base+it.ff.reduce((s,f)=>s+f[1],0))*10)/10));
+    it.fsn=d[1];
+  }
+}
+scoreAll();
+const $=s=>document.querySelector(s);
+const F0={room:'all',type:'all',proj:'all',sort:'mix',bud:false,fsok:false,budget:BUDGET0,fsMin:3,wt:50};
+const F={...F0};
+try{const s=JSON.parse(localStorage.getItem('layoutF2')||'{}');Object.assign(F,s)}catch(e){}
+BUDGET=+F.budget||null;
+const hasB=()=>BUDGET!=null;
+for(const p of P)$('#proj').insertAdjacentHTML('beforeend',`<option value="${p.id}">${p.name}</option>`);
+const CC={'2':'var(--r2)','2+1':'var(--r2p)','3':'var(--r3)','3+1':'var(--r3p)'};
+const col=it=>CC[it.cat]||'var(--ink)';
+const lbl=it=>`${it.p.name} ${it.code.split(' ')[0]}・${it.cat}房・${it.area}坪`;
+function view(){
+  let v=items.filter(it=>(F.room==='all'||it.cat===F.room)&&(F.type==='all'||it.p.type===F.type)&&(F.proj==='all'||it.p.id===F.proj)&&(!F.bud||!hasB()||it.est<=BUDGET)&&(!F.fsok||it.fs>=F.fsMin));
+  mixAll();
+  const so={mix:(a,b)=>(b.mix??-1)-(a.mix??-1)||a.est-b.est,p:(a,b)=>a.est-b.est,pd:(a,b)=>b.est-a.est,a:(a,b)=>a.area-b.area,proj:(a,b)=>P.indexOf(a.p)-P.indexOf(b.p)||a.est-b.est,fs:(a,b)=>(b.fs??-1)-(a.fs??-1)||a.est-b.est};
+  return v.sort(so[F.sort]);
+}
+function mixAll(){
+  const es=items.map(i=>i.est),mn=Math.min(...es),mx=Math.max(...es),w=F.wt/100;
+  for(const it of items){
+    it.pN=(mx-it.est)/(mx-mn)*100;
+    it.fN=it.fs==null?null:(it.fs-1)/4*100;
+    it.mix=it.fs==null?null:Math.round(w*it.fN+(1-w)*it.pN);
+  }
+}
+function kpis(){
+  const n=c=>items.filter(i=>i.cat===c).length,inb=hasB()?items.filter(i=>i.est<=BUDGET):items;
+  const c3=items.filter(i=>i.rooms===3&&!i.used).sort((a,b)=>a.est-b.est)[0];
+  const fb=inb.filter(i=>i.fs!=null).sort((a,b)=>b.fs-a.fs||a.est-b.est)[0];
+  $('#kpis').innerHTML=[[items.length+' 種','格局（7 個案）'],[CATS.map(n).join(' / '),'2 / 2+1 / 3 / 3+1 房'],hasB()?[inb.length+' 種',`估價 ${BUDGET.toLocaleString()} 萬內`]:['—','在上方輸入預算後顯示'],[c3?c3.est.toLocaleString()+' 萬':'-',c3?`最低 3 房新案：${c3.p.name} ${c3.code}`:''],[fb?fb.fs.toFixed(1)+' 分':'-',fb?`${hasB()?'預算內':'全部'}風水最高：${fb.p.name} ${fb.code.split(' ')[0]}・${fb.cat}房`:'']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function render(){
+  for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',String(F[b.dataset.f]===b.dataset.v));
+  $('#proj').value=F.proj;$('#sort').value=F.sort;$('#bud').checked=F.bud;$('#fsok').checked=F.fsok;
+  if(document.activeElement!==$('#budIn'))$('#budIn').value=BUDGET??'';$('#bud').disabled=!hasB();if(document.activeElement!==$('#fsMin'))$('#fsMin').value=F.fsMin;
+  $('#wt').value=F.wt;$('#wtO').textContent=F.wt+'%';$('#wtBox').hidden=F.sort!=='mix';
+  for(const e of document.querySelectorAll('.budV'))e.textContent=hasB()?BUDGET.toLocaleString():'（未設定）';
+  try{localStorage.setItem('layoutF2',JSON.stringify(F))}catch(e){}
+  kpis();
+  const v=view();
+  $('#cnt').textContent=`顯示 ${v.length} / ${items.length} 種格局`;
+  const lo=Math.floor(Math.min(BUDGET??Infinity,...v.map(i=>i.lo))/500)*500,hi=Math.ceil(Math.max(BUDGET??0,...v.map(i=>i.hi))/500)*500,X=x=>((x-lo)/(hi-lo)*100).toFixed(2)+'%';
+  const ticks=[];for(let t=lo;t<=hi;t+=hi-lo>3000?1000:500)ticks.push(t);
+  $('#axis').innerHTML=`<span></span><div class="t">${ticks.map(t=>`<span style="left:${X(t)}">${t}</span>`).join('')}</div><span style="text-align:right">萬元</span>`;
+  $('#chart').innerHTML=v.length?v.map((it,i)=>`<div class="row" data-i="${items.indexOf(it)}" title="${lbl(it)}"><span class="lb">${lbl(it)}</span><div class="trk">${hasB()?`<div class="bud" style="left:${X(BUDGET)}"></div>`:''}${it.used?'':`<div class="rg" style="left:${X(it.lo)};width:calc(${X(it.hi)} - ${X(it.lo)});background:${col(it)}"></div>`}<div class="dot ${it.used?'ask':''}" style="left:${X(it.est)};background:${col(it)}"></div></div><span class="val">${it.est.toLocaleString()}</span></div>`).join(''):'<p class="empty">沒有符合條件的格局。</p>';
+  $('#grid').innerHTML=v.map(it=>card(it)).join('')||'<p class="empty">沒有符合條件的格局。</p>';
+}
+function card(it){
+  const p=it.p,i=items.indexOf(it);
+  const tag=`<span class="tag" style="background:${col(it)};color:var(--bg)">${it.cat} 房${it.used?'・中古':''}</span>`;
+  const bud=!hasB()?'':it.est<=BUDGET?`<span class="ok">預算 ${BUDGET.toLocaleString()} 萬內</span>`:`<span class="over">超出預算 ${(it.est-BUDGET).toLocaleString()} 萬</span>`;
+  let body;
+  if(it.used){
+    const ref=it.ref.map(t=>`${t.d} ${t.c} ${t.t} 萬${t.car?'（含車位 '+t.car+'）':''}`).join('；');
+    body=`<div class="price">${it.est.toLocaleString()} <small>萬 開價・含車位</small></div>${bud}
+<div class="meta">${it.room}・權狀 ${it.area} 坪（含車位 10.71 坪平面）・房屋 ${it.house} 坪・${it.dir}</div>
+<div class="basis">同戶別實價登錄（預售期）：${ref||'無'}${it.ref.length?`。開價較 111 年成交高約 ${Math.round((it.est/Math.max(...it.ref.map(t=>t.t))-1)*100)}%`:''}</div>
+<div class="links">${it.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}<a href="${p.ul}" target="_blank" rel="noopener">樂居實登</a></div>`;
+  }else{
+    body=`<div class="price">${it.est.toLocaleString()} <small>萬 估計・不含車位</small></div>${bud}
+<div class="meta">${it.room}・${it.area} 坪・${it.dir}${p.car?`・車位約 ${r0(p.car)} 萬`:''}</div>
+<div class="meta">區間 ${it.lo.toLocaleString()}～${it.hi.toLocaleString()} 萬</div>
+<div class="basis">依${it.basis} ${it.n} 筆成交（${it.d0}～${it.d1}），中位單價 ${it.mu.toFixed(1)} 萬/坪${p.ask?'；'+p.ask:''}</div>
+<div class="links"><a href="${p.u591}" target="_blank" rel="noopener">591 格局</a><a href="${p.ul}" target="_blank" rel="noopener">樂居實登</a></div>`;
+  }
+  const [lv,lc]=LV(it.fs);
+  const fsx=`<div class="fs"><div class="fsh"><span>風水</span><b class="${lc}">${it.fs==null?'—':it.fs.toFixed(1)}</b><small class="${lc}">${it.fs==null?'':'/ 5 '}${lv}</small></div>${it.ff.length?`<ul class="chips">${[...it.ff].sort((a,b)=>b[1]-a[1]).map(([n,v,k])=>`<li class="${v>0?'g':v<0?'b':'o'}" title="${FX[k][0]}">${n} ${sg(v)}</li>`).join('')}</ul>`:''}<p class="fsn">${it.fsn}</p>${it.ff.length?`<details class="fx"><summary>這些項目的影響</summary><ul>${[...it.ff].sort((a,b)=>a[1]-b[1]).map(([n,v,k])=>`<li><b class="${v>0?'lv0':v<0?'lv3':''}">${n}</b>：${FX[k][0]}<br><span class="lvn">實際：${FX[k][1]}</span></li>`).join('')}</ul></details>`:''}${F.sort==='mix'?`<p class="mix">綜合 <b>${it.mix??'—'}</b>${it.mix==null?'（沒有風水分）':` ＝ 風水 ${Math.round(it.fN)} × ${F.wt}% ＋ 總價 ${Math.round(it.pN)} × ${100-F.wt}%`}</p>`:''}</div>`;
+  return `<article class="card" id="c${i}"><button class="pic" data-z="${i}" aria-label="放大 ${lbl(it)} 格局圖"><img src="img/${it.img}" alt="${lbl(it)} 格局圖" loading="lazy"></button><div class="bd"><div class="hd"><b>${p.name} ${it.code}</b>${tag}</div><div class="meta">${p.info}</div>${body}${fsx}</div></article>`;
+}
+function raw(){
+  $('#raw').innerHTML=P.map(p=>`<details><summary>${p.name}：實價登錄 ${p.T.length} 筆${p.drop?`（排除異常 ${p.drop} 筆）`:''}</summary><div class="scroll"><table><thead><tr><th>成交年月</th><th>戶別樓層</th><th>總價(萬)</th><th>房屋單價</th><th>房屋坪</th><th>車位價</th></tr></thead><tbody>${p.T.map(t=>`<tr${p.ok.includes(t)?'':' style="opacity:.45"'}><td>${t.d}</td><td>${t.c}</td><td>${t.t.toLocaleString()}</td><td>${t.u}</td><td>${t.a}</td><td>${t.car||'–'}</td></tr>`).join('')}</tbody></table></div></details>`).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(b){F[b.dataset.f]=b.dataset.v;render();return}
+  const z=e.target.closest('[data-z]');if(z){const it=items[+z.dataset.z];$('#lbxi').src='img/'+it.img;$('#lbxi').alt=lbl(it);$('#lbxt').textContent=lbl(it)+(it.img==='zj-plan.png'?'（標準層平面圖，請看 '+it.code+' 戶）':'');$('#lbx').classList.add('on');$('#lbxc').focus();return}
+  const r=e.target.closest('.row');if(r){const c=$('#c'+r.dataset.i);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(e.target.id==='lbx'||e.target.id==='lbxc')$('#lbx').classList.remove('on');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lbx').classList.remove('on')});
+$('#proj').addEventListener('change',e=>{F.proj=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{F.sort=e.target.value;render()});
+$('#bud').addEventListener('change',e=>{F.bud=e.target.checked;render()});
+$('#fsok').addEventListener('change',e=>{F.fsok=e.target.checked;render()});
+$('#wt').addEventListener('input',e=>{F.wt=+e.target.value;render()});
+$('#budIn').addEventListener('input',e=>{const s=e.target.value.trim(),v=+s;if(!s){BUDGET=F.budget=null;render()}else if(v>=500){BUDGET=F.budget=v;render()}});
+$('#fsMin').addEventListener('input',e=>{const v=+e.target.value;if(v>=1&&v<=5){F.fsMin=v;if(F.fsok)render()}});
+const RULES=[['base','起算分','每戶一開始的分數'],...Object.entries(FF).map(([k,[n,x]])=>[k,n,x]),['oS','朝南','坐北朝南'],['oE','朝東','朝東（不含東北）'],['oW','朝西／西南','西曬']];
+function rules(){
+  $('#fsrule').innerHTML=RULES.map(([k,n,x])=>`<tr><td>${n}</td><td>${x}${W[k]!==W0[k]?`<br><small class="lvn">預設 ${W0[k]}</small>`:''}</td><td class="fxc">${FX[k][0]}${FX[k][1]?`<br><span class="lvn">實際：${FX[k][1]}</span>`:''}</td><td><input type="number" step="0.05" min="-3" max="${k==='base'?5:3}" data-w="${k}" value="${W[k]}" aria-label="${n} 分數"></td></tr>`).join('');
+}
+$('#fsrule').addEventListener('change',e=>{const k=e.target.dataset.w;if(!k)return;const v=parseFloat(e.target.value);W[k]=isFinite(v)?v:W0[k];
+  const diff={};for(const x in W)if(W[x]!==W0[x])diff[x]=W[x];try{localStorage.setItem('fsW',JSON.stringify(diff))}catch(_){}
+  scoreAll();rules();render()});
+$('#rst').addEventListener('click',()=>{Object.assign(W,W0);Object.assign(F,F0);BUDGET=BUDGET0;try{localStorage.removeItem('fsW');localStorage.removeItem('layoutF2')}catch(_){}scoreAll();rules();render()});
+rules();raw();render();
+}
+</script>
+</body>
+</html>
